@@ -12,22 +12,20 @@
 
 直接把下面这段话复制发给本机纳米 Work（小纳），小纳会自动克隆仓库、执行跨平台安装脚本并汇报体检结果：
 
-> 帮我把这个开源多 Agent 协同插件仓库 `<填写实际 GitHub 仓库 URL>` 安装到本机用户目录下的 `Developer/nami-orca-bridge`。进入仓库，运行 `node scripts/install.mjs --json`，然后用 `node bin/nami-orca.mjs` 分别执行 `plugin status --json`、`plugin doctor --json` 和 `matrix --json`。告诉我安装状态、已识别的本机 Agent，以及下一条可以运行的命令。
+> 帮我把这个开源多 Agent 协同插件仓库 `https://github.com/granken/plotloop-Orca-nami` 安装到本机用户目录下的 `Developer/nami-orca-bridge`。进入仓库，运行 `node scripts/install.mjs --json`，然后用 `node bin/nami-orca.mjs` 分别执行 `plugin status --json`、`plugin doctor --json` 和 `matrix --json`。告诉我安装状态、已识别的本机 Agent，以及下一条可以运行的命令。
 
 *(如果小纳提示 `~/.local/bin` 尚未加入 `PATH`，按小纳返回的一行提示配置后重启终端即可。)*
 
 ### 方式 B：终端一行命令安装（macOS / Linux / Windows）
 
-先把示例中的 `https://github.com/OWNER/REPO.git` 替换成实际发布地址。
-
 #### macOS / Linux
 ```bash
-git clone 'https://github.com/OWNER/REPO.git' "$HOME/Developer/nami-orca-bridge" && cd "$HOME/Developer/nami-orca-bridge" && bash ./install.sh
+git clone 'https://github.com/granken/plotloop-Orca-nami.git' "$HOME/Developer/nami-orca-bridge" && cd "$HOME/Developer/nami-orca-bridge" && bash ./install.sh
 ```
 
 #### Windows（PowerShell）
 ```powershell
-$dest = Join-Path $HOME 'Developer\nami-orca-bridge'; git clone 'https://github.com/OWNER/REPO.git' $dest; if ($LASTEXITCODE -eq 0) { Set-Location -ErrorAction Stop $dest; node ./scripts/install.mjs }
+$dest = Join-Path $HOME 'Developer\nami-orca-bridge'; git clone 'https://github.com/granken/plotloop-Orca-nami.git' $dest; if ($LASTEXITCODE -eq 0) { Set-Location -ErrorAction Stop $dest; node ./scripts/install.mjs }
 ```
 
 安装后的入口为 `nami-orca.ps1` 与 `nami-orca-mcp.ps1`。在其他终端可从仓库执行 `node bin/nami-orca.mjs`。
