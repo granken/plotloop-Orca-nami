@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "orca-driver",
+  "name": "NamiWork Multi-Agent Orchestrator (Orca Driver)",
+  "displayName": "多 Agent 协同引擎（Orca Driver）",
+  "version": "0.3.1",
+  "description": "Zero-dependency Node.js ESM desktop plugin controller for isolated headless orcad daemon lifecycle, 4-agent auto-detection matrix (Codex / Claude Code / Antigravity / Cursor), multi-node Orca Mesh orchestration, cross-node NamiWork & Agent dispatch/history, zero-CDN Mission Board visualization, and realpath security guardrails.",
+  "runtime": {
+    "nodeMinVersion": "20.0.0",
+    "dependencies": "zero-external-npm"
+  },
+  "commands": {
+    "enable": "nami-orca plugin enable --json",
+    "disable": "nami-orca plugin disable --json",
+    "status": "nami-orca plugin status --json",
+    "doctor": "nami-orca plugin doctor --json",
+    "meshStatus": "nami-orca mesh status --json",
+    "peerList": "nami-orca peer list --json",
+    "peerAdd": "nami-orca peer add --name <name> [--endpoint <ws://...>] [--pairing-code-ref <file:...|env:...>] --json",
+    "peerRemove": "nami-orca peer remove --name <name> --json",
+    "peerProbe": "nami-orca peer probe [--node <name>] --json",
+    "peerHistory": "nami-orca peer history [--node <local|peer|all>] [--limit <n>] [--query <kw>] --json",
+    "peerDispatch": "nami-orca peer dispatch --node <local|peer> --target <namiwork|codex|claude|antigravity|cursor> --prompt <text> [--cwd <sandbox>] [--read-only] --json",
+    "peerStop": "nami-orca peer stop --run <runId> --json",
+    "boardRender": "nami-orca board render [--out <html_path>] [--history-limit <n>] --json"
+  },
+  "daemon": {
+    "runtimePath": "/Applications/Orca.app/Contents/Helpers/Orca Agents.app/Contents/MacOS/Orca Agents",
+    "entryScript": "/Applications/Orca.app/Contents/Resources/orcad-template/orcad.js",
+    "userDataDir": "~/.namiwork/plugins/orca-driver/user-data",
+    "stateDir": "~/.namiwork/plugins/orca-driver/state",
+    "stateFile": "~/.namiwork/plugins/orca-driver/state/daemon.json",
+    "stateFileMode": "0600",
+    "stateDirMode": "0700",
+    "args": [
+      "--bind",
+      "127.0.0.1",
+      "--refuse-public",
+      "--port",
+      "0",
+      "--json"
+    ],
+    "reclaimArgs": [
+      "--reclaim-stale-lock",
+      "--yes"
+    ],
+    "bindHost": "127.0.0.1",
+    "refusePublic": true,
+    "isolatedFromMainOrcaPort": 6768,
+    "stopMaxMs": 3000
+  },
+  "permissions": {
+    "networkScope": "loopback-only",
+    "refusePublic": true,
+    "secretStorage": {
+      "file": "~/.namiwork/plugins/orca-driver/state/daemon.json",
+      "mode": "0600",
+      "publicRedaction": true
+    },
+    "workspaceGuardrail": {
+      "enforcement": "canonical-realpath-allowlist",
+      "defaultSandboxRoot": "~/Developer/nami-orca-bridge-sandbox",
+      "hardDenyPaths": [
+        "~/.ssh",
+        "~/.aws",
+        "~/.gnupg",
+        "~/.xiaona",
+        "~/.namiwork",
+        "/etc",
+        ".env",
+        "*.key",
+        "*.pem"
+      ],
+      "checkerReadOnly": true,
+      "emergencyStopMaxMs": 5000
+    }
+  },
+  "install": {
+    "pluginDir": "~/.namiwork/plugins/orca-driver",
+    "manifestTarget": "~/.namiwork/plugins/orca-driver/plugin-manifest.json",
+    "skillSource": "skills/nami-orca-orchestrator",
+    "skillTargets": [
+      "~/.namiwork/runtime/nami-harness/skills/nami-orca-orchestrator",
+      "~/.namiwork/skills/nami-orca-orchestrator"
+    ],
+    "mcpBinSource": "bin/nami-orca-mcp.mjs",
+    "mcpBinTarget": "~/.local/bin/nami-orca-mcp",
+    "cliBinSource": "bin/nami-orca.mjs",
+    "cliBinTarget": "~/.local/bin/nami-orca"
+  },
+  "mcp": {
+    "serverName": "nami-orca-bridge",
+    "version": "0.3.1",
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "bin/nami-orca-mcp.mjs"
+    ],
+    "wrapperCommand": "~/.local/bin/nami-orca-mcp",
+    "tools": [
+      "orca_fleet_status",
+      "orca_dispatch_agent",
+      "orca_query_run",
+      "orca_ask_followup",
+      "orca_stop_run",
+      "orca_maker_checker_pipeline",
+      "orca_plugin_status",
+      "orca_agent_matrix",
+      "orca_mesh_topology",
+      "nami_peer_history",
+      "nami_peer_dispatch",
+      "nami_peer_stop",
+      "orca_render_mission_board"
+    ]
+  },
+  "managedAgents": [
+    "codex",
+    "claude",
+    "antigravity",
+    "cursor"
+  ],
+  "ui": {
+    "consoleHtml": "ui/plugin-console.html",
+    "liveHtml": "~/.namiwork/plugins/orca-driver/state/plugin-console.live.html",
+    "snapshotScript": "scripts/export-console-snapshot.mjs",
+    "missionBoardDemoHtml": "ui/mission-board.html",
+    "missionBoardRuntimeHtml": "~/.namiwork/plugins/orca-driver/state/mission-board.html"
+  }
+}

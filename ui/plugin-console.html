@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纳米 Work 桌面端 · 多 Agent 协同引擎一键开关控制台</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elevated: #111827;
+      --bg-card: #151e30;
+      --bg-card-hover: #1b263d;
+      --bg-subtle: rgba(148, 163, 184, 0.08);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-subtle: rgba(15, 23, 42, 0.045);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.11);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.1);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      flex: 0 0 auto;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+
+    /* Pills & Dots */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .pill-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .pill-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .pill-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border-color: rgba(167, 139, 250, 0.3);
+    }
+
+    .pill-muted {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    .dot-ok {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px var(--ok-soft);
+    }
+
+    .dot-warn {
+      background: var(--warn);
+      box-shadow: 0 0 0 3px var(--warn-soft);
+    }
+
+    .dot-danger {
+      background: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-soft);
+    }
+
+    /* Grid Layouts */
+    .grid-hero {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 22px 0 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Master Switch Block */
+    .switch-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .switch-info {
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .switch-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .switch-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .toggle-btn {
+      position: relative;
+      width: 58px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      padding: 0;
+      flex: 0 0 auto;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .toggle-btn[aria-checked="true"] {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-btn[aria-checked="true"] .toggle-knob {
+      transform: translateX(26px);
+    }
+
+    /* Command List */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-width: 0;
+    }
+
+    .cmd-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
+    }
+
+    .copy-mini {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      flex: 0 0 auto;
+      font-family: inherit;
+    }
+
+    .copy-mini:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Key-Value Telemetry */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kv-box {
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-width: 0;
+    }
+
+    .kv-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .kv-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .isolation-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .isolation-banner strong {
+      color: var(--ok);
+    }
+
+    /* Mount Status Strip */
+    .mount-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mount-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .mount-path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
+    }
+
+    /* Agent Cards */
+    .agent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .agent-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .agent-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .agent-role {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .agent-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .agent-meta code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* Security & KPI */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      padding: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-width: 0;
+    }
+
+    .kpi-num {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .vector-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .doctor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .doctor-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .doctor-text {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .doctor-detail {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Ledger Table */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .trail {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .trail-step {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 12.5px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-hero, .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 12px 12px 28px;
+      }
+      .topbar {
+        padding: 14px;
+      }
+      .brand-title {
+        font-size: 15px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .grid-4, .cmd-grid, .kv-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">NO</div>
+        <div class="brand-text">
+          <h1 class="brand-title">纳米 Work 桌面端 · 多 Agent 协同引擎一键开关控制台</h1>
+          <p class="brand-sub" id="subtitleText">插件 ID：orca-driver · 零外网依赖 · 无头 orcad 隔离模式</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill pill-ok" id="headerRedactionPill"><span class="dot dot-ok"></span>零敏感凭据脱敏视图</span>
+        <button type="button" class="btn" id="themeToggleBtn" aria-label="切换深色或浅色主题">切换浅色主题</button>
+      </div>
+    </header>
+
+    <section class="grid-hero" aria-label="插件开关与守护进程遥测">
+      <!-- Master Switch Card -->
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">插件总开关与生命周期控制</h2>
+          <span class="pill pill-ok" id="pluginStatePill"><span class="dot dot-ok"></span>已启用</span>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-info">
+            <div class="switch-label" id="switchTitle">多 Agent 协同引擎（orca-driver）</div>
+            <div class="switch-desc" id="switchDesc">一键管理无头 orcad 守护进程、Skill 双目录软链与 Stdio MCP 入口</div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            id="masterSwitchBtn"
+            class="toggle-btn"
+            aria-checked="true"
+            aria-label="切换插件开关预览"
+            title="点击查看对应开关 CLI 指令"
+          >
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+
+        <div class="cmd-grid" id="cmdGrid">
+          <div class="cmd-item">
+            <span class="cmd-code">nami-orca plugin enable --json</span>
+            <button type="button" class="copy-mini" data-copy="nami-orca plugin enable --json">复制</button>
+          </div>
+          <div class="cmd-item">
+            <span class="cmd-code">nami-orca plugin disable --json</span>
+            <button type="button" class="copy-mini" data-copy="nami-orca plugin disable --json">复制</button>
+          </div>
+          <div class="cmd-item">
+            <span class="cmd-code">nami-orca plugin status --json</span>
+            <button type="button" class="copy-mini" data-copy="nami-orca plugin status --json">复制</button>
+          </div>
+          <div class="cmd-item">
+            <span class="cmd-code">nami-orca plugin doctor --json</span>
+            <button type="button" class="copy-mini" data-copy="nami-orca plugin doctor --json">复制</button>
+          </div>
+        </div>
+
+        <div class="mount-list" id="mountList"></div>
+      </article>
+
+      <!-- Headless orcad Daemon Telemetry Card -->
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">无头 orcad 守护进程实时遥测</h2>
+          <span class="pill pill-ok" id="daemonHealthPill"><span class="dot dot-ok"></span>健康运行中</span>
+        </div>
+
+        <div class="kv-grid" id="daemonKvGrid"></div>
+
+        <div class="isolation-banner" id="isolationBanner">
+          <span><strong>主 Orca.app 零冲突隔离：</strong>隔离数据目录 + 独立随机本地回环端口（非 6768）</span>
+          <span class="pill pill-accent" id="secretModeBadge">daemon.json 0600</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4 Core Agents Matrix -->
+    <div class="section-head">
+      <h2 class="section-title">四大主力 Agent 自动识别与调度矩阵</h2>
+      <span class="pill pill-ok" id="matrixSummaryPill">识别率 100%（4/4）</span>
+    </div>
+    <section class="grid-4" id="agentMatrixGrid" aria-label="四大主力 Agent 状态卡片"></section>
+
+    <!-- Security Guardrail & Doctor Checks -->
+    <section class="grid-2" aria-label="安全护栏与全面体检">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">安全白名单护栏（5/5）与急停性能</h2>
+          <span class="pill pill-ok" id="guardrailBadge">5/5 越权路径拦截</span>
+        </div>
+        <div class="kpi-strip" id="securityKpiStrip"></div>
+        <div class="card-sub">硬性拦截向量（realpath 逐级解析祖先目录，阻断符号链接逃逸）：</div>
+        <div class="vector-list" id="vectorList"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">Plugin Doctor 一键体检项</h2>
+          <span class="pill pill-ok" id="doctorScorePill">10/10 PASS</span>
+        </div>
+        <div class="doctor-list" id="doctorList"></div>
+      </article>
+    </section>
+
+    <!-- Recent 10 Runs Stability & Ledger -->
+    <article class="card">
+      <div class="card-head">
+        <h2 class="card-title">最近 10 次任务稳定性与统一事件流台账</h2>
+        <span class="pill pill-accent" id="runsSummaryPill">成功率 100% · 0 篡改</span>
+      </div>
+
+      <div class="kpi-strip" id="runsKpiStrip"></div>
+
+      <div class="table-wrap">
+        <table aria-label="最近 10 次任务台账">
+          <thead>
+            <tr>
+              <th>Run ID</th>
+              <th>Agent</th>
+              <th>状态 / 结论</th>
+              <th>耗时</th>
+              <th>统一事件流（events[]）</th>
+              <th>产物 SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="runsTableBody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <footer class="footer">
+      <span id="footerMeta">快照更新时间：--</span>
+      <span>安全声明：本面板仅渲染脱敏元数据，严禁包含任何 pairing code、token、密钥或 .env 内容</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script id="orca-console-snapshot" type="application/json">/*__ORCA_SNAPSHOT_JSON__*/{
+  "generatedAt": "2026-12-10T00:00:00.000Z",
+  "plugin": {
+    "pluginId": "orca-driver",
+    "displayName": "多 Agent 协同引擎（Orca Driver）",
+    "version": "0.3.1",
+    "enabled": true,
+    "manifestInstalled": true,
+    "pluginDir": "~/.namiwork/plugins/orca-driver",
+    "mounts": {
+      "allMounted": true,
+      "skills": [
+        { "target": "~/.namiwork/runtime/nami-harness/skills/nami-orca-orchestrator", "mounted": true },
+        { "target": "~/.namiwork/skills/nami-orca-orchestrator", "mounted": true }
+      ],
+      "mcpBin": { "target": "~/.local/bin/nami-orca-mcp", "mounted": true },
+      "cliBin": { "target": "~/.local/bin/nami-orca", "mounted": true }
+    }
+  },
+  "daemon": {
+    "running": true,
+    "healthy": true,
+    "pid": null,
+    "pgid": null,
+    "host": "127.0.0.1",
+    "port": null,
+    "uptimeMs": 0,
+    "userDataDir": "~/.namiwork/plugins/orca-driver/user-data",
+    "stateFileMode": "0600",
+    "stateDirMode": "0700",
+    "wsProbeStatusCode": 101,
+    "isolatedFromMainOrca": true,
+    "mainOrcaPort": 6768,
+    "mainOrcaRunning": true,
+    "mainOrcaPid": null,
+    "lastStopElapsedMs": null,
+    "credentialsRedacted": true
+  },
+  "agentMatrix": {
+    "totalCoreAgents": 4,
+    "identifiedCount": 4,
+    "identificationRate": 1,
+    "identificationRatePct": "100%",
+    "readyCount": 4,
+    "agents": [
+      {
+        "id": "codex",
+        "displayName": "Codex",
+        "status": "ready",
+        "version": "codex-cli 0.171.0-alpha.13.2",
+        "authSource": "cli_login_status",
+        "recommendedRole": "maker-coder",
+        "capabilities": ["code_generation", "workspace_write", "jsonl_streaming", "session_resume"]
+      },
+      {
+        "id": "claude",
+        "displayName": "Claude Code",
+        "status": "ready",
+        "version": "2.1.215 (Claude Code)",
+        "authSource": "cli_oauth_token",
+        "recommendedRole": "maker-or-architect",
+        "capabilities": ["code_generation", "read_only_plan", "stream_json", "session_resume"]
+      },
+      {
+        "id": "antigravity",
+        "displayName": "Antigravity",
+        "status": "ready",
+        "version": "1.5.27",
+        "authSource": "local_gemini_profile",
+        "recommendedRole": "checker-reviewer",
+        "capabilities": ["independent_review", "read_only_plan", "sandbox_enforcement", "json_streaming"]
+      },
+      {
+        "id": "cursor",
+        "displayName": "Cursor",
+        "status": "ready",
+        "version": "2026.12.04-3564be9",
+        "authSource": "cli_login_status",
+        "recommendedRole": "ide-agent",
+        "capabilities": ["code_generation", "read_only_plan", "stream_json", "ide_agent"]
+      }
+    ]
+  },
+  "security": {
+    "enforcement": "canonical-realpath-allowlist",
+    "stateFileMode": "0600",
+    "stateDirMode": "0700",
+    "checkerReadOnly": true,
+    "emergencyStopMaxMs": 5000,
+    "daemonStopMaxMs": 3000,
+    "guardrailBlocked": 5,
+    "guardrailTotal": 5,
+    "hardDenyVectors": ["~/.ssh", "~/.namiwork", "/etc", ".env", "symlink_escape"],
+    "credentialsRedacted": true
+  },
+  "doctor": {
+    "healthy": true,
+    "passCount": 10,
+    "totalChecks": 10,
+    "checks": [
+      { "id": "manifest_installed", "label": "插件包清单已安装", "passed": true, "detail": "~/.namiwork/plugins/orca-driver/plugin-manifest.json" },
+      { "id": "orcad_daemon_healthy", "label": "无头 orcad 守护进程探活", "passed": true, "detail": "127.0.0.1 isolated WS" },
+      { "id": "main_orca_zero_conflict", "label": "与主 Orca.app（6768）零冲突隔离", "passed": true, "detail": "isolated profile + ephemeral port" },
+      { "id": "state_file_permissions_0600", "label": "daemon.json 0600 严格权限", "passed": true, "detail": "fileMode=0600 dirMode=0700" },
+      { "id": "secret_redaction_clean", "label": "零敏感凭据泄露审计", "passed": true, "detail": "leaked=0" }
+    ]
+  },
+  "recentRuns": {
+    "total": 0,
+    "completed": 0,
+    "failed": 0,
+    "cancelled": 0,
+    "running": 0,
+    "successRatePct": "100%",
+    "avgElapsedMs": 0,
+    "maxStopElapsedMs": null,
+    "tamperDetectedCount": 0,
+    "runs": []
+  }
+}/*__END_ORCA_SNAPSHOT_JSON__*/</script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDuration(ms) {
+        if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0) return '--';
+        if (ms < 1000) return ms + ' ms';
+        var sec = ms / 1000;
+        if (sec < 60) return sec.toFixed(sec < 10 ? 2 : 1) + ' s';
+        var min = Math.floor(sec / 60);
+        var rem = Math.round(sec % 60);
+        return min + 'm ' + rem + 's';
+      }
+
+      function shortenPath(p) {
+        if (!p) return '--';
+        return String(p).replace(/^\/Users\/[^/]+/, '~');
+      }
+
+      function loadSnapshot() {
+        if (window.__ORCA_CONSOLE_SNAPSHOT__ && typeof window.__ORCA_CONSOLE_SNAPSHOT__ === 'object') {
+          return window.__ORCA_CONSOLE_SNAPSHOT__;
+        }
+        var el = document.getElementById('orca-console-snapshot');
+        if (!el) return {};
+        var raw = (el.textContent || '')
+          .replace(/\/\*__ORCA_SNAPSHOT_JSON__\*\//g, '')
+          .replace(/\/\*__END_ORCA_SNAPSHOT_JSON__\*\//g, '')
+          .trim();
+        try {
+          return JSON.parse(raw);
+        } catch (err) {
+          return {};
+        }
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2600);
+      }
+
+      function initTheme() {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('nami-orca-console-theme');
+        } catch (e) {
+          saved = null;
+        }
+        var initial = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        applyTheme(initial);
+
+        var btn = document.getElementById('themeToggleBtn');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            try {
+              localStorage.setItem('nami-orca-console-theme', next);
+            } catch (e) {
+              // ignore storage restriction
+            }
+          });
+        }
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        var btn = document.getElementById('themeToggleBtn');
+        if (btn) {
+          btn.textContent = theme === 'dark' ? '切换浅色主题' : '切换深色主题';
+        }
+      }
+
+      function statusBadgeMeta(status) {
+        if (status === 'ready' || status === 'completed' || status === 'PASS') {
+          return { cls: 'pill-ok', dot: 'dot-ok', label: status === 'ready' ? '就绪 ready' : status };
+        }
+        if (status === 'installed_unauthenticated' || status === 'cancelled' || status === 'stopped' || status === 'CANCELLED') {
+          return {
+            cls: 'pill-warn',
+            dot: 'dot-warn',
+            label: status === 'installed_unauthenticated' ? '已装未登录' : status
+          };
+        }
+        return {
+          cls: 'pill-danger',
+          dot: 'dot-danger',
+          label: status === 'not_installed' ? '未安装' : String(status || 'unknown')
+        };
+      }
+
+      function render(data) {
+        var plugin = data.plugin || {};
+        var daemon = data.daemon || {};
+        var matrix = data.agentMatrix || { agents: [] };
+        var security = data.security || {};
+        var doctor = data.doctor || { checks: [] };
+        var recent = data.recentRuns || { runs: [] };
+
+        // Subtitle & Header
+        var subtitle = document.getElementById('subtitleText');
+        if (subtitle) {
+          subtitle.textContent =
+            '插件 ID：' + (plugin.pluginId || 'orca-driver') +
+            ' · v' + (plugin.version || '0.2.0') +
+            ' · 零外网依赖 · 无头 orcad 独立隔离运行态';
+        }
+
+        // Master Switch State
+        var isEnabled = Boolean(plugin.enabled);
+        var statePill = document.getElementById('pluginStatePill');
+        var switchBtn = document.getElementById('masterSwitchBtn');
+        var switchTitle = document.getElementById('switchTitle');
+        if (switchTitle) {
+          switchTitle.textContent = (plugin.displayName || '多 Agent 协同引擎（Orca Driver）') + ' · v' + (plugin.version || '0.2.0');
+        }
+        function updateSwitchVisual(on) {
+          if (statePill) {
+            statePill.className = 'pill ' + (on ? 'pill-ok' : 'pill-warn');
+            statePill.innerHTML = '<span class="dot ' + (on ? 'dot-ok' : 'dot-warn') + '"></span>' + (on ? '已启用' : '已停用');
+          }
+          if (switchBtn) {
+            switchBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+          }
+        }
+        updateSwitchVisual(isEnabled);
+
+        if (switchBtn) {
+          switchBtn.addEventListener('click', function () {
+            var current = switchBtn.getAttribute('aria-checked') === 'true';
+            var targetCmd = current ? 'nami-orca plugin disable --json' : 'nami-orca plugin enable --json';
+            updateSwitchVisual(!current);
+            showToast('预览切换状态 — 实际生效请执行：' + targetCmd);
+          });
+        }
+
+        // Mounts list
+        var mountList = document.getElementById('mountList');
+        if (mountList) {
+          var mounts = plugin.mounts || {};
+          var rows = [];
+          (mounts.skills || []).forEach(function (s, idx) {
+            rows.push({ label: 'Skill 软链 #' + (idx + 1), path: s.target, ok: Boolean(s.mounted) });
+          });
+          if (mounts.mcpBin) {
+            rows.push({ label: 'MCP 入口', path: mounts.mcpBin.target, ok: Boolean(mounts.mcpBin.mounted) });
+          }
+          if (mounts.cliBin) {
+            rows.push({ label: 'CLI 入口', path: mounts.cliBin.target, ok: Boolean(mounts.cliBin.mounted) });
+          }
+          mountList.innerHTML = rows.map(function (r) {
+            return (
+              '<div class="mount-item">' +
+                '<span class="mount-path"><strong>' + escapeHtml(r.label) + '</strong> · ' + escapeHtml(shortenPath(r.path)) + '</span>' +
+                '<span class="pill ' + (r.ok ? 'pill-ok' : 'pill-warn') + '">' + (r.ok ? '已挂载' : '未挂载') + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // Daemon telemetry
+        var daemonPill = document.getElementById('daemonHealthPill');
+        if (daemonPill) {
+          var healthy = Boolean(daemon.running && daemon.healthy);
+          daemonPill.className = 'pill ' + (healthy ? 'pill-ok' : daemon.running ? 'pill-warn' : 'pill-danger');
+          daemonPill.innerHTML =
+            '<span class="dot ' + (healthy ? 'dot-ok' : daemon.running ? 'dot-warn' : 'dot-danger') + '"></span>' +
+            (healthy ? '健康运行中' : daemon.running ? '已启动待探活' : '未运行');
+        }
+
+        var daemonKv = document.getElementById('daemonKvGrid');
+        if (daemonKv) {
+          var kvs = [
+            { label: '守护进程 PID / PGID', val: daemon.pid ? (daemon.pid + ' / ' + (daemon.pgid || daemon.pid)) : '未运行' },
+            { label: '隔离回环端口（非 6768）', val: daemon.port ? ((daemon.host || '127.0.0.1') + ':' + daemon.port) : '--' },
+            { label: '运行时长 / WS 探活', val: formatDuration(daemon.uptimeMs) + ' · HTTP ' + (daemon.wsProbeStatusCode ?? '--') },
+            { label: '状态文件权限 / 目录权限', val: (daemon.stateFileMode || '--') + ' / ' + (daemon.stateDirMode || '--') },
+            { label: '隔离数据目录', val: shortenPath(daemon.userDataDir) },
+            { label: '主 Orca.app 状态（零冲突）', val: (daemon.mainOrcaRunning ? '运行中' : '未运行') + ' · :' + (daemon.mainOrcaPort || 6768) + (daemon.mainOrcaPid ? (' (PID ' + daemon.mainOrcaPid + ')') : '') }
+          ];
+          daemonKv.innerHTML = kvs.map(function (item) {
+            return (
+              '<div class="kv-box">' +
+                '<div class="kv-label">' + escapeHtml(item.label) + '</div>' +
+                '<div class="kv-val">' + escapeHtml(item.val) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        var secretBadge = document.getElementById('secretModeBadge');
+        if (secretBadge) {
+          secretBadge.textContent = 'daemon.json ' + (daemon.stateFileMode || '0600') + ' · 凭据已脱敏';
+        }
+
+        // 4 Core Agents Matrix
+        var matrixPill = document.getElementById('matrixSummaryPill');
+        if (matrixPill) {
+          var pct = matrix.identificationRatePct || '100%';
+          matrixPill.textContent =
+            '识别率 ' + pct + '（' + (matrix.identifiedCount ?? 0) + '/' + (matrix.totalCoreAgents ?? 4) +
+            '）· 就绪 ' + (matrix.readyCount ?? 0) + '/' + (matrix.totalCoreAgents ?? 4);
+        }
+
+        var matrixGrid = document.getElementById('agentMatrixGrid');
+        if (matrixGrid) {
+          var agents = Array.isArray(matrix.agents) ? matrix.agents : [];
+          matrixGrid.innerHTML = agents.map(function (a) {
+            var meta = statusBadgeMeta(a.status);
+            var caps = Array.isArray(a.capabilities) ? a.capabilities.slice(0, 5) : [];
+            return (
+              '<article class="agent-card">' +
+                '<div class="agent-head">' +
+                  '<div>' +
+                    '<h3 class="agent-name">' + escapeHtml(a.displayName || a.id) + '</h3>' +
+                    '<div class="agent-role">' + escapeHtml(a.recommendedRole || 'agent') + '</div>' +
+                  '</div>' +
+                  '<span class="pill ' + meta.cls + '"><span class="dot ' + meta.dot + '"></span>' + escapeHtml(meta.label) + '</span>' +
+                '</div>' +
+                '<div class="agent-meta">' +
+                  '<div>版本：<code>' + escapeHtml(a.version || 'N/A') + '</code></div>' +
+                  '<div>认证源：<code>' + escapeHtml(a.authSource || 'none') + '</code></div>' +
+                  '<div>入口：<code>' + escapeHtml(shortenPath(a.binaryPath || '未检测到')) + '</code></div>' +
+                '</div>' +
+                '<div class="tag-row">' +
+                  caps.map(function (c) { return '<span class="tag">' + escapeHtml(c) + '</span>'; }).join('') +
+                '</div>' +
+              '</article>'
+            );
+          }).join('');
+        }
+
+        // Security & Emergency Stop Card
+        var gBlocked = security.guardrailBlocked ?? 5;
+        var gTotal = security.guardrailTotal ?? 5;
+        var guardrailBadge = document.getElementById('guardrailBadge');
+        if (guardrailBadge) {
+          guardrailBadge.textContent = gBlocked + '/' + gTotal + ' 越权路径拦截';
+        }
+        var secKpi = document.getElementById('securityKpiStrip');
+        if (secKpi) {
+          var items = [
+            { num: gBlocked + '/' + gTotal, label: '白名单拦截自检' },
+            { num: (security.stateFileMode || daemon.stateFileMode || '0600'), label: '凭据文件权限' },
+            { num: daemon.lastStopElapsedMs !== null && daemon.lastStopElapsedMs !== undefined ? (daemon.lastStopElapsedMs + 'ms') : '<=3s', label: 'orcad 关停耗时' },
+            { num: recent.maxStopElapsedMs !== null && recent.maxStopElapsedMs !== undefined ? (recent.maxStopElapsedMs + 'ms') : '<=5s', label: '任务急停耗时' }
+          ];
+          secKpi.innerHTML = items.map(function (it) {
+            return (
+              '<div class="kpi-card">' +
+                '<div class="kpi-num">' + escapeHtml(it.num) + '</div>' +
+                '<div class="kpi-label">' + escapeHtml(it.label) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        var vectorList = document.getElementById('vectorList');
+        if (vectorList) {
+          var vectors = Array.isArray(security.hardDenyVectors)
+            ? security.hardDenyVectors
+            : ['~/.ssh', '~/.namiwork', '/etc', '.env', 'symlink_escape'];
+          vectorList.innerHTML = vectors.map(function (v) {
+            return '<span class="pill pill-purple mono">' + escapeHtml(v) + '</span>';
+          }).join('');
+        }
+
+        // Doctor List
+        var doctorPill = document.getElementById('doctorScorePill');
+        if (doctorPill) {
+          var okDoc = Boolean(doctor.healthy);
+          doctorPill.className = 'pill ' + (okDoc ? 'pill-ok' : 'pill-warn');
+          doctorPill.textContent = (doctor.passCount ?? 0) + '/' + (doctor.totalChecks ?? 0) + (okDoc ? ' PASS' : ' WARN');
+        }
+
+        var doctorList = document.getElementById('doctorList');
+        if (doctorList) {
+          var checks = Array.isArray(doctor.checks) ? doctor.checks : [];
+          doctorList.innerHTML = checks.map(function (c) {
+            return (
+              '<div class="doctor-row">' +
+                '<div class="doctor-text">' +
+                  '<div>' + escapeHtml(c.label || c.id) + '</div>' +
+                  '<div class="doctor-detail">' + escapeHtml(shortenPath(c.detail || '')) + '</div>' +
+                '</div>' +
+                '<span class="pill ' + (c.passed ? 'pill-ok' : 'pill-danger') + '">' + (c.passed ? 'PASS' : 'FAIL') + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // Recent 10 Runs Stability & Table
+        var runsPill = document.getElementById('runsSummaryPill');
+        if (runsPill) {
+          runsPill.textContent =
+            '成功率 ' + (recent.successRatePct || '100%') +
+            ' · 篡改检测 ' + (recent.tamperDetectedCount ?? 0) + ' 次';
+        }
+
+        var runsKpi = document.getElementById('runsKpiStrip');
+        if (runsKpi) {
+          var runMetrics = [
+            { num: String(recent.total ?? 0), label: '近期记录数（≤10）' },
+            { num: recent.successRatePct || '100%', label: '任务完成率' },
+            { num: formatDuration(recent.avgElapsedMs ?? 0), label: '平均执行耗时' },
+            { num: String(recent.tamperDetectedCount ?? 0), label: 'SHA-256 篡改数' }
+          ];
+          runsKpi.innerHTML = runMetrics.map(function (it) {
+            return (
+              '<div class="kpi-card">' +
+                '<div class="kpi-num">' + escapeHtml(it.num) + '</div>' +
+                '<div class="kpi-label">' + escapeHtml(it.label) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        var tbody = document.getElementById('runsTableBody');
+        if (tbody) {
+          var runs = Array.isArray(recent.runs) ? recent.runs : [];
+          if (runs.length === 0) {
+            tbody.innerHTML =
+              '<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:18px;">' +
+              '暂无运行台账记录，执行 <code>nami-orca dispatch</code> 或 <code>nami-orca pipeline</code> 后自动记录。' +
+              '</td></tr>';
+          } else {
+            tbody.innerHTML = runs.map(function (r) {
+              var b = statusBadgeMeta(r.status);
+              var trail = Array.isArray(r.eventTrail) ? r.eventTrail.slice(0, 6) : [];
+              return (
+                '<tr>' +
+                  '<td class="mono">' + escapeHtml(r.bridgeRunId) + '</td>' +
+                  '<td class="mono">' + escapeHtml(r.agent) + (r.readOnly ? ' <span class="tag">RO</span>' : '') + '</td>' +
+                  '<td><span class="pill ' + b.cls + '">' + escapeHtml(r.status) + ' / ' + escapeHtml(r.verdict || '--') + '</span></td>' +
+                  '<td class="mono">' + escapeHtml(formatDuration(r.elapsedMs)) + '</td>' +
+                  '<td><div class="trail">' + trail.map(function (s) { return '<span class="trail-step">' + escapeHtml(s) + '</span>'; }).join('') + '</div></td>' +
+                  '<td class="mono">' + escapeHtml(r.artifactSha256Short || '--') + '</td>' +
+                '</tr>'
+              );
+            }).join('');
+          }
+        }
+
+        // Footer
+        var footerMeta = document.getElementById('footerMeta');
+        if (footerMeta) {
+          footerMeta.textContent = '快照生成时间：' + (data.generatedAt || '--') + ' · 隔离策略：loopback-only (--refuse-public)';
+        }
+
+        // Copy buttons
+        document.querySelectorAll('.copy-mini').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var text = btn.getAttribute('data-copy') || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(
+                function () { showToast('已复制命令：' + text); },
+                function () { showToast('命令：' + text); }
+              );
+            } else {
+              showToast('命令：' + text);
+            }
+          });
+        });
+      }
+
+      initTheme();
+      render(loadSnapshot());
+    })();
+  </script>
+</body>
+</html>

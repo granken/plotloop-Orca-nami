@@ -1,0 +1,10 @@
+.bridge-state/
+node_modules/
+.DS_Store
+*.log
+*.live.html
+ui/plugin-console.live.html
+docs/phase2-evidence/
+docs/*-evidence/
+.agents
+*-runtime_file_url_record.jsonl

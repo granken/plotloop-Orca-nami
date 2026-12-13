@@ -1,0 +1,20 @@
+{
+  "name": "nami-orca-bridge",
+  "version": "0.3.1",
+  "license": "MIT",
+  "description": "Zero-dependency Node.js ESM bridge & desktop plugin (orca-driver) enabling NamiWork to orchestrate isolated headless orcad, local/cross-node Codex/Claude/Antigravity/Cursor/NamiWork agents, maker-checker pipelines, and zero-CDN Mission Board visualization.",
+  "type": "module",
+  "bin": {
+    "nami-orca": "./bin/nami-orca.mjs",
+    "nami-orca-mcp": "./bin/nami-orca-mcp.mjs"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/phase2-remote-namiwork.test.mjs test/release-security.unit.test.mjs",
+    "test:live": "node --test --test-concurrency=1 test/*.test.mjs",
+    "install:plugin": "node scripts/install.mjs",
+    "uninstall:plugin": "node scripts/install.mjs --uninstall"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
